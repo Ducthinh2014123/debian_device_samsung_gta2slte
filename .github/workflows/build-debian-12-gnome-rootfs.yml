@@ -47,7 +47,7 @@ jobs:
               iproute2 iputils-ping curl wget git htop nano \
               zram-tools i2c-tools gpiod python3 upower \
               lightdm lightdm-gtk-greeter xorg xserver-xorg-input-libinput x11-xserver-utils xinput \
-              gnome-shell gnome-session gnome-session-xsession gnome-control-center nautilus gnome-console \
+              gnome-shell gnome-session gnome-control-center nautilus gnome-console \
               xdg-desktop-portal-gtk adwaita-icon-theme fonts-noto-core fonts-wqy-microhei fonts-noto-color-emoji librsvg2-common \
               mesa-utils libgl1-mesa-dri \
               pipewire pipewire-pulse pipewire-alsa wireplumber alsa-utils alsa-ucm-conf \
