@@ -42,6 +42,9 @@ Companion repositories (`debian-13` branch):
 - **Ubuntu 24.04 Desktop** — microSD `p2` (`LABEL=ubuntu-root`)
 - **Ubuntu 24.04 Server** — microSD `p3` (`LABEL=server-root`)
 
+```bash
+I'm too lazy to rewrite -)
+```
 Switching:
 - Android → Ubuntu: tap **Vào Ubuntu** (`param[0]=0x02`)
 - Desktop → Server: `sudo to-server`
