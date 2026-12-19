@@ -81,15 +81,15 @@ mkdir -p "$ROOTFS/etc/initramfs-tools" "$ROOTFS/etc/modules-load.d"
 printf "libcomposite\nusb_f_ncm\n" > "$ROOTFS/etc/initramfs-tools/modules"
 echo "wcn36xx" > "$ROOTFS/etc/modules-load.d/wcn36xx.conf"
 
-echo "[3/5] Installing SM-T385 services (LightDM gnome-xorg, GSK_RENDERER=cairo, t385-autorotate, charging, USB SSH)..."
-SESSION_NAME="gnome-xorg"
-for cand in gnome-xorg gnome-xsession gnome; do
-    if [[ -f "$ROOTFS/usr/share/xsessions/${cand}.desktop" ]]; then
+echo "[3/5] Installing SM-T385 services (LightDM gnome-wayland, GSK_RENDERER=cairo, charging, USB SSH)..."
+SESSION_NAME="gnome-wayland"
+for cand in gnome-wayland gnome gnome-xorg; do
+    if [[ -f "$ROOTFS/usr/share/wayland-sessions/${cand}.desktop" || -f "$ROOTFS/usr/share/xsessions/${cand}.desktop" ]]; then
         SESSION_NAME="$cand"
         break
     fi
 done
-echo " -> Detected GNOME X11 session: $SESSION_NAME"
+echo " -> Detected GNOME session: $SESSION_NAME"
 
 mkdir -p "$ROOTFS/etc/lightdm/lightdm.conf.d" "$ROOTFS/etc/environment.d"
 cat > "$ROOTFS/etc/lightdm/lightdm.conf.d/50-gta2slte-debian-gnome.conf" << EOF
@@ -254,19 +254,7 @@ EOF
 cp "$DEV_DIR/repo-device/scripts/to-android" "$ROOTFS/usr/local/bin/to-android"
 cp "$DEV_DIR/repo-device/scripts/otg-on" "$ROOTFS/usr/local/bin/otg-on"
 cp "$DEV_DIR/repo-device/scripts/otg-off" "$ROOTFS/usr/local/bin/otg-off"
-cp "$DEV_DIR/repo-device/scripts/t385-rotate" "$ROOTFS/usr/local/bin/t385-rotate"
-cp "$DEV_DIR/repo-device/scripts/t385-autorotate.py" "$ROOTFS/usr/local/bin/t385-autorotate.py"
-chmod 755 "$ROOTFS/usr/local/bin/to-android" "$ROOTFS/usr/local/bin/otg-on" "$ROOTFS/usr/local/bin/otg-off" "$ROOTFS/usr/local/bin/t385-rotate" "$ROOTFS/usr/local/bin/t385-autorotate.py"
-
-mkdir -p "$ROOTFS/home/debian/.config/autostart"
-cat > "$ROOTFS/home/debian/.config/autostart/t385-autorotate.desktop" << 'EOF'
-[Desktop Entry]
-Type=Application
-Name=SM-T385 Auto-Rotate
-Exec=/usr/local/bin/t385-autorotate.py
-X-GNOME-Autostart-enabled=true
-EOF
-chown -R 1000:1000 "$ROOTFS/home/debian/.config"
+chmod 755 "$ROOTFS/usr/local/bin/to-android" "$ROOTFS/usr/local/bin/otg-on" "$ROOTFS/usr/local/bin/otg-off"
 
 mkdir -p "$ROOTFS/etc/systemd/system/multi-user.target.wants"
 for svc in t385-modem-fw.service t385-remoteproc.service t385-charger-enable.service t385-usb-net.service; do
