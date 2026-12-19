@@ -2,10 +2,10 @@
 
 Device configs, triple-boot switcher scripts, and image builder for running **Ubuntu 24.04 (Noble) ARM64 Server** (`gta2slte-server`, ~179 MB RAM idle, ~569 MB disk) alongside **Ubuntu 24.04 Desktop** and **LineageOS 24.0** on **Samsung Galaxy Tab A 8.0 (2017) LTE (`SM-T385` / `gta2slte`)**.
 
-Companion repositories (`debian-13` branch):
-- Kernel & DTS: [`debian_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/debian_kernel_samsung_msm8937) (`debian-13` branch)
-- Firmware extractor & tools: [`debian_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/debian_vendor_samsung_gta2slte) (`debian-13` branch)
-- Release patches: [`debian_patches_samsung_gta2slte`](https://github.com/Ducthinh2014123/debian_patches_samsung_gta2slte) (`debian-13` branch)
+Companion repositories (`debian-13-server` branch):
+- Kernel & DTS: [`debian_kernel_samsung_msm8937`](https://github.com/Ducthinh2014123/debian_kernel_samsung_msm8937) (`debian-13-server` branch)
+- Firmware extractor & tools: [`debian_vendor_samsung_gta2slte`](https://github.com/Ducthinh2014123/debian_vendor_samsung_gta2slte) (`debian-13-server` branch)
+- Release patches: [`debian_patches_samsung_gta2slte`](https://github.com/Ducthinh2014123/debian_patches_samsung_gta2slte) (`debian-13-server` branch)
 
 ## Contents
 
@@ -15,6 +15,7 @@ Companion repositories (`debian-13` branch):
 - `boot/extlinux.conf.server.example` — lowercase `lk2nd`-compatible `extlinux.conf` for Server (`root=LABEL=server-root`, `mmcblk1p3`)
 - `audio/HiFi.conf` & `audio/gta2slte.conf` — PipeWire/ALSA UCM2 config for the `NXP TFA9890` bottom loudspeaker (requires `qcom,sd-lines = <0>;` in the kernel DTS)
 - `scripts/`
+  - `pack_debian_server_img.sh` — packs the 1.6 GB headless **Debian 13 (Trixie) Server** image (`openssh-server`, `avahi-daemon`, `tmux`, `ufw`, `wcn36xx`, `SM5703 GPIO 129` 1.0A charging, suspend masked, USB SSH `10.15.19.82`)
   - `pack_debian_img.sh` — packs the 3.2 GB **Debian 13 (Trixie) XFCE** image (`LightDM` autologin `debian`, `t385-autorotate.py`, PipeWire UCM2, `SM5703 GPIO 129` 1.0A charging, suspend masked)
   - `pack_ubuntu_kde_mobile_img.sh` — packs the 3.6 GB Ubuntu 24.04 **Plasma Mobile** Wayland image (`plasma-mobile`, `kwin-wayland`, `maliit-keyboard`, PipeWire UCM2, `SM5703 GPIO 129` 1.0A charging)
   - `pack_ubuntu_lxqt_img.sh` — packs the 3.2 GB minimal Ubuntu 24.04 **LXQt** image (`LightDM` autologin `lxqt`, `openbox`, `t385-autorotate.py`, PipeWire UCM2, `SM5703 GPIO 129` 1.0A charging)

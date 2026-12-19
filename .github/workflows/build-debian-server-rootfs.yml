@@ -1,0 +1,75 @@
+name: Build Debian 13 (Trixie) Server ARM64 Rootfs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-debian-server-rootfs:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Install debootstrap & debian-archive-keyring
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends debootstrap debian-archive-keyring
+          [ -e /usr/share/debootstrap/scripts/trixie ] || sudo ln -sf sid /usr/share/debootstrap/scripts/trixie
+
+      - name: Build Debian 13 (Trixie) Server ARM64 rootfs
+        run: |
+          ROOT=/tmp/rootfs-debian-server
+          OUT="${GITHUB_WORKSPACE}/debian-13-server-arm64-rootfs.tar.gz"
+
+          sudo rm -rf "$ROOT"
+          sudo debootstrap --arch=arm64 --variant=minbase trixie "$ROOT" http://deb.debian.org/debian
+
+          sudo tee "$ROOT/etc/apt/sources.list" >/dev/null <<'APT'
+          deb http://deb.debian.org/debian trixie main contrib non-free non-free-firmware
+          deb http://deb.debian.org/debian trixie-updates main contrib non-free non-free-firmware
+          deb http://security.debian.org/debian-security trixie-security main contrib non-free non-free-firmware
+          APT
+
+          echo "gta2slte-debian-server" | sudo tee "$ROOT/etc/hostname" >/dev/null
+          printf "127.0.0.1 localhost\n127.0.1.1 gta2slte-debian-server\n" | sudo tee "$ROOT/etc/hosts" >/dev/null
+          echo "nameserver 8.8.8.8" | sudo tee "$ROOT/etc/resolv.conf" >/dev/null
+          printf '#!/bin/sh\nexit 101\n' | sudo tee "$ROOT/usr/sbin/policy-rc.d" >/dev/null
+          sudo chmod +x "$ROOT/usr/sbin/policy-rc.d"
+
+          sudo mount --bind /dev "$ROOT/dev"
+          sudo mount --bind /dev/pts "$ROOT/dev/pts"
+          sudo mount -t proc proc "$ROOT/proc"
+          sudo mount -t sysfs sysfs "$ROOT/sys"
+
+          sudo chroot "$ROOT" /bin/bash -e <<'CHROOT'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends \
+              systemd systemd-sysv systemd-timesyncd udev kmod sudo locales tzdata ca-certificates \
+              initramfs-tools dosfstools parted e2fsprogs rsync \
+              openssh-server avahi-daemon network-manager wpasupplicant \
+              iproute2 iputils-ping curl wget git htop tmux nano ufw \
+              zram-tools i2c-tools gpiod python3 upower
+
+          echo "en_US.UTF-8 UTF-8" > /etc/locale.gen
+          locale-gen
+          update-locale LANG=en_US.UTF-8
+
+          id debian >/dev/null 2>&1 || useradd -m -s /bin/bash -G sudo,netdev,video,audio,render,plugdev,i2c debian
+          echo "debian:debian" | chpasswd
+          echo "root:debian" | chpasswd
+
+          systemctl enable ssh avahi-daemon systemd-timesyncd NetworkManager || true
+          apt-get clean
+          rm -rf /var/lib/apt/lists/*
+          CHROOT
+
+          sudo umount -lf "$ROOT/dev/pts" "$ROOT/dev" "$ROOT/proc" "$ROOT/sys"
+          sudo rm -f "$ROOT/usr/sbin/policy-rc.d"
+          sudo tar --numeric-owner -czf "$OUT" -C "$ROOT" .
+          sudo rm -rf "$ROOT"
+          ls -lh "$OUT"
+
+      - name: Upload Debian 13 Server rootfs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: debian-13-server-arm64-rootfs
+          path: debian-13-server-arm64-rootfs.tar.gz
+          retention-days: 7
