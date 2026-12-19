@@ -43,6 +43,7 @@ mkdir -p "$ROOTFS/boot/dtbs/qcom" "$ROOTFS/lib/modules" \
          "$ROOTFS/usr/share/alsa/ucm2/conf.d/samsung-gta2slte"
 
 cp "$OUT_DIR/boot/Image.gz" "$ROOTFS/boot/vmlinuz-$KVER"
+[[ -f "$WORK_DIR/linux/.config" ]] && cp "$WORK_DIR/linux/.config" "$ROOTFS/boot/config-$KVER"
 cp "$DTB_SRC" "$ROOTFS/boot/dtbs/qcom/msm8917-samsung-gta2slte.dtb"
 cp -a "$OUT_DIR/lib/modules/$KVER" "$ROOTFS/lib/modules/"
 
