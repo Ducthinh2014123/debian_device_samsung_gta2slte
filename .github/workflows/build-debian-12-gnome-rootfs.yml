@@ -1,30 +1,29 @@
-name: Build Debian 13 (Trixie) GNOME ARM64 Rootfs
+name: Build Debian 12 (Bookworm) GNOME 43 ARM64 Rootfs
 
 on:
   workflow_dispatch:
 
 jobs:
-  build-debian-gnome-rootfs:
+  build-debian-12-gnome-rootfs:
     runs-on: ubuntu-24.04-arm
     steps:
       - name: Install debootstrap & debian-archive-keyring
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends debootstrap debian-archive-keyring
-          [ -e /usr/share/debootstrap/scripts/trixie ] || sudo ln -sf sid /usr/share/debootstrap/scripts/trixie
 
-      - name: Build Debian 13 (Trixie) GNOME ARM64 rootfs
+      - name: Build Debian 12 (Bookworm) GNOME 43 ARM64 rootfs
         run: |
-          ROOT=/tmp/rootfs-debian-gnome
-          OUT="${GITHUB_WORKSPACE}/debian-13-gnome-arm64-rootfs.tar.gz"
+          ROOT=/tmp/rootfs-debian12-gnome
+          OUT="${GITHUB_WORKSPACE}/debian-12-gnome-arm64-rootfs.tar.gz"
 
           sudo rm -rf "$ROOT"
-          sudo debootstrap --arch=arm64 --variant=minbase trixie "$ROOT" http://deb.debian.org/debian
+          sudo debootstrap --arch=arm64 --variant=minbase bookworm "$ROOT" http://deb.debian.org/debian
 
           sudo tee "$ROOT/etc/apt/sources.list" >/dev/null <<'APT'
-          deb http://deb.debian.org/debian trixie main contrib non-free non-free-firmware
-          deb http://deb.debian.org/debian trixie-updates main contrib non-free non-free-firmware
-          deb http://security.debian.org/debian-security trixie-security main contrib non-free non-free-firmware
+          deb http://deb.debian.org/debian bookworm main contrib non-free non-free-firmware
+          deb http://deb.debian.org/debian bookworm-updates main contrib non-free non-free-firmware
+          deb http://security.debian.org/debian-security bookworm-security main contrib non-free non-free-firmware
           APT
 
           echo "gta2slte-debian-gnome" | sudo tee "$ROOT/etc/hostname" >/dev/null
@@ -46,10 +45,10 @@ jobs:
               initramfs-tools dosfstools parted e2fsprogs rsync \
               openssh-server avahi-daemon network-manager wpasupplicant \
               iproute2 iputils-ping curl wget git htop nano \
-              zram-tools i2c-tools gpiod python3 upower iio-sensor-proxy \
+              zram-tools i2c-tools gpiod python3 upower \
               lightdm lightdm-gtk-greeter xorg xserver-xorg-input-libinput x11-xserver-utils xinput \
               gnome-shell gnome-session gnome-session-xsession gnome-control-center nautilus gnome-console \
-              xdg-desktop-portal-gtk adwaita-icon-theme fonts-noto-core librsvg2-common \
+              xdg-desktop-portal-gtk adwaita-icon-theme fonts-noto-core fonts-wqy-microhei fonts-noto-color-emoji librsvg2-common \
               mesa-utils libgl1-mesa-dri \
               pipewire pipewire-pulse pipewire-alsa wireplumber alsa-utils alsa-ucm-conf \
               bluez rfkill
@@ -75,9 +74,9 @@ jobs:
           sudo rm -rf "$ROOT"
           ls -lh "$OUT"
 
-      - name: Upload Debian 13 GNOME rootfs artifact
+      - name: Upload Debian 12 GNOME rootfs artifact
         uses: actions/upload-artifact@v4
         with:
-          name: debian-13-gnome-arm64-rootfs
-          path: debian-13-gnome-arm64-rootfs.tar.gz
+          name: debian-12-gnome-arm64-rootfs
+          path: debian-12-gnome-arm64-rootfs.tar.gz
           retention-days: 7
